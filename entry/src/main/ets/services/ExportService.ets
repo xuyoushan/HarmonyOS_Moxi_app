@@ -1,6 +1,5 @@
-import fs from '@ohos.file.fs';
+import { fileIo as fs, picker } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
-import picker from '@ohos.file.picker';
 
 export class ExportService {
 
@@ -65,9 +64,12 @@ export class ExportService {
     `;
 
     // 写入 .doc 文件
-    const file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY);
-    fs.writeSync(file.fd, htmlContent);
-    fs.closeSync(file);
+    const file: fs.File = await fs.open(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY);
+    try {
+      await fs.write(file.fd, htmlContent);
+    } finally {
+      await fs.close(file);
+    }
 
     return filePath;
   }

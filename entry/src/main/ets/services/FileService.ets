@@ -19,13 +19,15 @@ export class FileService {
   static async openFileByUri(uri: string): Promise<FileInfo | null> {
     try {
       // 打开文件流
-      const file = fs.openSync(uri, fs.OpenMode.READ_ONLY);
-      const stat = fs.statSync(file.fd);
-
-      // 读取缓冲区
-      const buf = new ArrayBuffer(stat.size);
-      fs.readSync(file.fd, buf);
-      fs.closeSync(file);
+      const file: fs.File = await fs.open(uri, fs.OpenMode.READ_ONLY);
+      let buf: ArrayBuffer;
+      try {
+        const stat: fs.Stat = await fs.stat(file.fd);
+        buf = new ArrayBuffer(stat.size);
+        await fs.read(file.fd, buf);
+      } finally {
+        await fs.close(file);
+      }
 
       // 解码为字符串
       const decoder = util.TextDecoder.create('utf-8');
